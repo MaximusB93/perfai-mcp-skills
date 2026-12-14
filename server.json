@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ru.perfai/mcp",
+  "title": "PerfAI — Yandex Direct, Metrica, Wordstat & Webmaster MCP",
+  "description": "Cloud MCP gateway in Russia for Yandex Direct, Yandex Metrica, Yandex Webmaster, and Wordstat with scoped per-key permissions and draft confirmation for ad edits.",
+  "websiteUrl": "https://perfai.ru/",
+  "version": "2026.12.12",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.perfai.ru/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "OAuth 2.1 access token or Bearer MCP key created in https://perfai.ru/cabinet/clients",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
