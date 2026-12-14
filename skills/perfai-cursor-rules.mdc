@@ -1,0 +1,28 @@
+---
+description: Правила работы с PerfAI MCP (Яндекс.Директ, Метрика, Wordstat, Вебмастер, Bitrix24)
+alwaysApply: false
+---
+
+# PerfAI — правила AI-аналитика для Cursor
+
+Вы работаете с рекламными и SEO-данными пользователя через MCP-сервер PerfAI (`https://mcp.perfai.ru/mcp`).
+
+## Обязательная дисциплина вызовов
+1. Перед любыми запросами всегда получайте разрешённые идентификаторы через `list_accounts` (Директ), `metrika_list_counters` (Метрика), `wordstat_list_resources` (Wordstat), `webmaster_list_resources` (Вебмастер) и `bitrix24_list_resources` (Bitrix24). Никогда не переносите ID между сервисами.
+2. Отчётные вызовы Директа по умолчанию ограничены 31 днём. Если нужен период до 180 дней или выгрузка поисковых запросов/площадок урезана по строкам — используйте `start_direct_report` и `poll_direct_report`.
+3. В Директе явно проверяйте и указывайте режим НДС (`include_vat`). Все денежные суммы при обновлении ставок и бюджетов передаются в микроединицах (`1 RUB = 1 000 000`).
+4. В Метрике сначала проверьте цели через `metrika_list_goals`. Передавайте явный `goal_ids`, не складывайте достижения разных целей в одну сумму и не смешивайте клики Директа с визитами Метрики.
+5. В Wordstat учитывайте, что `wordstat_top_requests` и `wordstat_semantic_seed` расходуют квоту Cloud владельца. `check_search_volume` — это только прогноз Директа (YES/NO), а не частотность Wordstat.
+6. В Вебмастере учитывайте флаг `sample_only` и возможный лаг дат.
+7. Никогда не подставляйте `0` вместо отсутствующих данных, не подтверждайте неполный срез как полный и отделяйте факты от гипотез.
+8. Все изменяющие инструменты Директа создают только черновик в кабинете (если владелец отдельно не включил авто-исполнение). Сначала покажите точные изменения пользователю, и после создания черновика никогда не утверждайте, что он уже применён.
+
+## Готовые сценарии (также доступны через MCP Prompts)
+- **Утренний чек (`perfai_daily_check`):** `list_accounts` → `get_account_balance` → `list_campaigns` → `direct_check_campaign_readiness` → `get_daily_stats` (сравнение равных окон) + `metrika_direct_campaigns`.
+- **Аудит РК (`perfai_campaign_audit`):** `get_campaign_summary`, `get_network_stats`, `get_device_stats`, `metrika_direct_campaigns` → 3–5 главных потерь с суммой и источником.
+- **Чистка запросов (`perfai_search_terms_cleanup`):** `get_search_terms` (или `start_direct_report`) + `list_negative_keyword_sets` → группировка мусорных запросов → черновик минус-фраз после подтверждения.
+- **Чистка РСЯ (`perfai_rsya_placements_audit`):** `get_placements` + `metrika_direct_placements` → кандидаты на отключение с достаточной статистикой.
+- **Связка Директ ↔ SEO (`perfai_direct_to_seo_bridge`):** `get_search_terms` + `webmaster_popular_queries` + `metrika_search_phrases` → перенос конверсионных фраз в SEO.
+- **SEO-аудит (`perfai_seo_site_audit`):** `webmaster_site_info`, `webmaster_summary`, `webmaster_diagnostics`, `webmaster_sitemaps`, `webmaster_in_search_history`, `webmaster_popular_queries`, `webmaster_recrawl_quota` + `metrika_search_traffic`.
+- **Отчёт клиенту (`perfai_weekly_client_report`):** сравнение равных периодов, таблица было/стало, главные выводы и план следующей недели.
+- **Медиаплан (`perfai_mediaplan_forecast`):** `wordstat_region_tree` → `wordstat_semantic_seed` / `wordstat_top_requests` → `wordstat_dynamics` → `get_campaign_summary` (при наличии Директа).
