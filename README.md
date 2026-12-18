@@ -1,5 +1,8 @@
 # PerfAI MCP Rules, Skills & Client Guides
 
+
+[![MaximusB93/perfai-mcp-skills MCP server](https://glama.ai/mcp/servers/MaximusB93/perfai-mcp-skills/badges/score.svg)](https://glama.ai/mcp/servers/MaximusB93/perfai-mcp-skills)
+
 Official rules, skills, and setup guides for **[PerfAI MCP](https://perfai.ru/)** — a managed Streamable HTTP MCP server (`https://mcp.perfai.ru/mcp`) for **Yandex Direct**, **Yandex Metrica**, **Yandex Webmaster**, and **Yandex Wordstat**.
 
 ## Why PerfAI
